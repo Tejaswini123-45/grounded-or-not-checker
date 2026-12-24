@@ -25,6 +25,10 @@ def _sentences(text: str) -> list[str]:
     parts = re.split(r"(?<=[.!?])\s+|[;\n]+", text.strip())
     result = []
     for part in parts:
+        # A question is not an assertion, including its coordinated clauses.
+        if part.rstrip().endswith("?"):
+            result.append(part.strip())
+            continue
         # Keep conditions attached to the statement they qualify.
         if re.search(r"\b(if|unless|except|when|provided|only)\b", part, re.IGNORECASE):
             result.append(part.strip())
@@ -74,6 +78,7 @@ def _polarity(tokens: tuple[str, ...]) -> tuple[tuple[str, ...], bool]:
     positions = [i for i, token in enumerate(tokens) if token == "not"]
     if (len(positions) == 1 and positions[0] > 0
             and tokens[positions[0] - 1] in auxiliaries
+            and not set(tokens[:positions[0]]).intersection({"if", "unless", "when", "provided", "except"})
             and tokens[positions[0] + 1:positions[0] + 2] != ("only",)):
         i = positions[0]
         return tokens[:i] + tokens[i + 1:], True

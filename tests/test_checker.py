@@ -35,6 +35,13 @@ class CheckerTests(unittest.TestCase):
         self.assertEqual(check(REFERENCE, "  "), [])
         self.assertEqual(check("Refunds are available?", "Refunds are available.")[0].verdict,
                          "unsupported")
+        self.assertEqual(check("Refunds are available and shipping is free?",
+                               "Refunds are available.")[0].verdict, "unsupported")
+
+    def test_negation_inside_condition_is_not_a_direct_contradiction(self):
+        result = check("Refunds are available if items are opened.",
+                       "Refunds are available if items are not opened.")[0]
+        self.assertEqual(result.verdict, "unsupported")
 
     def test_cli_custom(self):
         output = subprocess.check_output([sys.executable, "-m", "grounded_checker",
